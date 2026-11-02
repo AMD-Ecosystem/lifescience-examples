@@ -1,0 +1,896 @@
+/* ============================================================
+   AMD ROCm-LS Demo — Global Stylesheet
+   Brand reference: AMD Brand Guidelines 2026
+   ============================================================ */
+
+/* ── Variables ──────────────────────────────────────────────── */
+:root {
+  --amd-red:          #ED1C24;
+  --amd-red-hover:    #C41019;
+  --amd-red-muted:    rgba(237, 28, 36, 0.15);
+  --amd-teal:         #00C2E1;
+  --amd-teal-muted:   rgba(0, 194, 225, 0.15);
+  --amd-dark:         #111111;
+  --amd-dark-2:       #1A1A1A;
+  --amd-dark-3:       #242424;
+  --amd-dark-4:       #2E2E2E;
+  --amd-gray:         #6B6B6B;
+  --amd-gray-light:   #9E9E9E;
+  --amd-off-white:    #F5F5F5;
+  --amd-white:        #FFFFFF;
+  --amd-border:       #333333;
+
+  --gpu-active:       #00C853;
+  --gpu-inactive:     #FFB300;
+  --gpu-warn:         #FF6D00;
+
+  --sidebar-width:    300px;
+  --header-height:    64px;
+  --footer-height:    80px;
+  --tab-bar-height:   48px;
+
+  --font-stack:       'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:        'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+}
+
+/* ── Reset & Base ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family:      var(--font-stack);
+  background-color: var(--amd-off-white);
+  color:            var(--amd-dark);
+  margin:           0;
+  padding:          0;
+  min-height:       100vh;
+}
+
+#react-entry-point, #_dash-app-content {
+  display:    flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.amd-header {
+  background-color: var(--amd-dark);
+  height:           var(--header-height);
+  display:          flex;
+  align-items:      center;
+  padding:          0 32px;
+  position:         sticky;
+  top:              0;
+  z-index:          1000;
+  border-bottom:    3px solid var(--amd-teal);
+  gap:              24px;
+}
+
+.amd-header-logo {
+  height:     36px;
+  width:      auto;
+  flex-shrink: 0;
+}
+
+.amd-header-divider {
+  width:            1px;
+  height:           32px;
+  background-color: var(--amd-border);
+  flex-shrink:      0;
+}
+
+.amd-header-title {
+  flex:           1;
+  color:          var(--amd-white);
+  font-size:      1rem;
+  font-weight:    600;
+  letter-spacing: 0.02em;
+  white-space:    nowrap;
+  overflow:       hidden;
+  text-overflow:  ellipsis;
+}
+
+.amd-header-subtitle {
+  color:        var(--amd-gray-light);
+  font-size:    0.75rem;
+  font-weight:  400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.amd-version-badge {
+  background-color: var(--amd-teal-muted);
+  border:           1px solid var(--amd-teal);
+  color:            var(--amd-teal);
+  font-size:        0.7rem;
+  font-weight:      700;
+  letter-spacing:   0.06em;
+  padding:          3px 10px;
+  border-radius:    2px;
+  font-family:      var(--font-mono);
+  white-space:      nowrap;
+  flex-shrink:      0;
+}
+
+/* ── Tab Bar ────────────────────────────────────────────────── */
+.amd-tab-bar {
+  background-color: var(--amd-dark-2);
+  border-bottom:    1px solid var(--amd-border);
+  padding:          0 32px;
+  display:          flex;
+  align-items:      stretch;
+  height:           var(--tab-bar-height);
+}
+
+/* Dash tabs override */
+.amd-tab-bar .tab-container {
+  margin: 0;
+  padding: 0;
+}
+
+.custom-tab {
+  background-color: transparent !important;
+  border:           none !important;
+  border-bottom:    3px solid transparent !important;
+  color:            var(--amd-gray-light) !important;
+  font-size:        0.875rem !important;
+  font-weight:      600 !important;
+  letter-spacing:   0.04em !important;
+  padding:          0 24px !important;
+  height:           var(--tab-bar-height) !important;
+  line-height:      var(--tab-bar-height) !important;
+  cursor:           pointer !important;
+  transition:       color 0.15s, border-color 0.15s !important;
+}
+
+.custom-tab:hover {
+  color:            var(--amd-white) !important;
+  border-bottom-color: var(--amd-gray) !important;
+}
+
+.custom-tab--selected {
+  background-color: transparent !important;
+  color:            var(--amd-white) !important;
+  border-bottom:    3px solid var(--amd-teal) !important;
+}
+
+/* ── Main Layout ────────────────────────────────────────────── */
+.amd-main-row {
+  display:    flex;
+  flex:       1;
+  min-height: 0;
+}
+
+.amd-content-panel {
+  flex:       1;
+  padding:    28px 32px;
+  overflow-y: auto;
+  min-width:  0;
+}
+
+/* ── GPU Sidebar ────────────────────────────────────────────── */
+.amd-sidebar {
+  width:            var(--sidebar-width);
+  min-width:        var(--sidebar-width);
+  background-color: var(--amd-dark-2);
+  border-left:      1px solid var(--amd-border);
+  padding:          20px 16px;
+  overflow-y:       auto;
+  display:          flex;
+  flex-direction:   column;
+  gap:              12px;
+}
+
+.sidebar-card {
+  background-color: var(--amd-dark-3);
+  border:           1px solid var(--amd-border);
+  border-radius:    4px;
+  padding:          14px;
+}
+
+.sidebar-card-title {
+  color:            var(--amd-gray-light);
+  font-size:        0.65rem;
+  font-weight:      700;
+  letter-spacing:   0.12em;
+  text-transform:   uppercase;
+  margin-bottom:    10px;
+  padding-bottom:   8px;
+  border-bottom:    1px solid var(--amd-border);
+}
+
+.sidebar-metric-row {
+  display:        flex;
+  align-items:    center;
+  margin-bottom:  8px;
+  gap:            8px;
+}
+
+.sidebar-metric-label {
+  color:        var(--amd-gray-light);
+  font-size:    0.72rem;
+  width:        90px;
+  flex-shrink:  0;
+}
+
+.sidebar-metric-value {
+  color:        var(--amd-white);
+  font-size:    0.72rem;
+  font-family:  var(--font-mono);
+  font-weight:  600;
+  margin-left:  auto;
+  white-space:  nowrap;
+}
+
+/* GPU status indicator dot */
+.gpu-dot {
+  width:         8px;
+  height:        8px;
+  border-radius: 50%;
+  flex-shrink:   0;
+}
+.gpu-dot-active   { background-color: var(--gpu-active);   box-shadow: 0 0 6px var(--gpu-active); }
+.gpu-dot-inactive { background-color: var(--gpu-inactive); box-shadow: 0 0 6px var(--gpu-inactive); }
+
+.gpu-device-name {
+  color:        var(--amd-white);
+  font-size:    0.8rem;
+  font-weight:  700;
+  flex:         1;
+}
+
+.gpu-arch-tag {
+  background-color: var(--amd-teal-muted);
+  border:           1px solid rgba(0,194,225,0.4);
+  color:            var(--amd-teal);
+  font-size:        0.6rem;
+  font-family:      var(--font-mono);
+  padding:          1px 6px;
+  border-radius:    2px;
+  letter-spacing:   0.06em;
+}
+
+/* Progress bars in sidebar */
+.sidebar-progress-wrap {
+  flex:           1;
+  background:     var(--amd-dark-4);
+  border-radius:  2px;
+  height:         6px;
+  overflow:       hidden;
+}
+
+.sidebar-progress-fill {
+  height:        100%;
+  border-radius: 2px;
+  background:    var(--amd-teal);
+  transition:    width 0.4s ease;
+}
+
+.sidebar-progress-fill-green {
+  background: var(--gpu-active);
+}
+
+/* CPU-only warning banner in sidebar */
+.cpu-warning-banner {
+  background-color: rgba(255,179,0,0.12);
+  border:           1px solid var(--gpu-inactive);
+  border-radius:    4px;
+  padding:          10px 12px;
+  display:          flex;
+  align-items:      flex-start;
+  gap:              8px;
+}
+
+.cpu-warning-icon {
+  color:        var(--gpu-inactive);
+  font-size:    1rem;
+  flex-shrink:  0;
+  line-height:  1.4;
+}
+
+.cpu-warning-text {
+  color:      var(--amd-gray-light);
+  font-size:  0.72rem;
+  line-height: 1.5;
+}
+
+.cpu-warning-title {
+  color:       var(--gpu-inactive);
+  font-weight: 700;
+  font-size:   0.72rem;
+  display:     block;
+  margin-bottom: 2px;
+}
+
+/* GPU hardware image in sidebar */
+.sidebar-hw-img {
+  width:         100%;
+  border-radius: 4px;
+  opacity:       0.85;
+  display:       block;
+}
+
+/* Environment key-value pairs */
+.env-row {
+  display:        flex;
+  justify-content: space-between;
+  align-items:    baseline;
+  margin-bottom:  5px;
+}
+
+.env-key {
+  color:        var(--amd-gray);
+  font-size:    0.68rem;
+}
+
+.env-val {
+  color:        var(--amd-white);
+  font-size:    0.68rem;
+  font-family:  var(--font-mono);
+}
+
+/* ── Tab Content Panels ─────────────────────────────────────── */
+.tab-hero {
+  background:     linear-gradient(135deg, var(--amd-dark) 0%, var(--amd-dark-3) 100%);
+  border:         1px solid var(--amd-border);
+  border-radius:  6px;
+  padding:        32px;
+  margin-bottom:  24px;
+  display:        flex;
+  align-items:    center;
+  gap:            32px;
+  min-height:     140px;
+}
+
+.tab-hero-text {
+  flex: 1;
+}
+
+.tab-hero-eyebrow {
+  color:          var(--amd-teal);
+  font-size:      0.7rem;
+  font-weight:    700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom:  6px;
+}
+
+.tab-hero-title {
+  color:          var(--amd-white);
+  font-size:      1.6rem;
+  font-weight:    700;
+  line-height:    1.2;
+  margin-bottom:  8px;
+}
+
+.tab-hero-desc {
+  color:       var(--amd-gray-light);
+  font-size:   0.875rem;
+  line-height: 1.6;
+  max-width:   640px;
+}
+
+.tab-hero-badge-row {
+  display:   flex;
+  gap:       8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.product-badge {
+  background-color: var(--amd-dark-4);
+  border:           1px solid var(--amd-border);
+  color:            var(--amd-gray-light);
+  font-size:        0.68rem;
+  font-weight:      600;
+  letter-spacing:   0.06em;
+  padding:          3px 10px;
+  border-radius:    2px;
+}
+
+/* Primary product badge. AMD brand: teal is the Instinct/ROCm/AI colour; red is
+   Radeon-only and must never appear on a ROCm-LS surface. The old name
+   `.product-badge-red` is kept as an alias so a cached browser layout still styles. */
+.product-badge-primary,
+.product-badge-red {
+  border-color:     var(--amd-teal);
+  color:            var(--amd-teal);
+}
+
+/* ── Content Cards ──────────────────────────────────────────── */
+.content-card {
+  background-color: var(--amd-white);
+  border:           1px solid #E0E0E0;
+  border-radius:    6px;
+  padding:          24px;
+  margin-bottom:    20px;
+}
+
+.content-card-title {
+  font-size:      0.75rem;
+  font-weight:    700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color:          var(--amd-gray);
+  margin-bottom:  16px;
+  padding-bottom: 10px;
+  border-bottom:  1px solid #E8E8E8;
+}
+
+/* Placeholder content styling */
+.placeholder-grid {
+  display:               grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap:                   16px;
+  margin-bottom:         20px;
+}
+
+.placeholder-metric-card {
+  background:    var(--amd-off-white);
+  border:        1px solid #E0E0E0;
+  border-radius: 6px;
+  padding:       20px 16px;
+  text-align:    center;
+  border-top:    3px solid var(--amd-teal);
+}
+
+.placeholder-metric-value {
+  font-size:   2rem;
+  font-weight: 700;
+  color:       var(--amd-dark);
+  font-family: var(--font-mono);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.placeholder-metric-unit {
+  font-size:    0.7rem;
+  font-weight:  600;
+  color:        var(--amd-red);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.placeholder-metric-label {
+  font-size:    0.72rem;
+  color:        var(--amd-gray);
+  margin-top:   6px;
+}
+
+/* Coming-soon overlay */
+.coming-soon-overlay {
+  background:    rgba(245,245,245,0.85);
+  border:        2px dashed #CCCCCC;
+  border-radius: 6px;
+  padding:       48px 24px;
+  text-align:    center;
+  backdrop-filter: blur(2px);
+}
+
+.coming-soon-label {
+  color:          var(--amd-gray);
+  font-size:      0.7rem;
+  font-weight:    700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom:  8px;
+}
+
+.coming-soon-title {
+  color:       var(--amd-dark);
+  font-size:   1.1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.coming-soon-desc {
+  color:       var(--amd-gray);
+  font-size:   0.83rem;
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.amd-footer {
+  background-color: var(--amd-dark);
+  border-top:       1px solid var(--amd-border);
+  padding:          0 32px;
+  height:           var(--footer-height);
+  display:          flex;
+  align-items:      center;
+  justify-content:  space-between;
+  gap:              24px;
+  flex-shrink:      0;
+}
+
+.amd-footer-copy {
+  color:       var(--amd-gray);
+  font-size:   0.72rem;
+  line-height: 1.6;
+}
+
+.amd-footer-copy a {
+  color:           var(--amd-teal);
+  text-decoration: none;
+}
+
+.amd-footer-copy a:hover {
+  text-decoration: underline;
+}
+
+.amd-footer-lockup {
+  height:    32px;
+  width:     auto;
+  opacity:   0.8;
+  flex-shrink: 0;
+}
+
+/* ── Utilities ──────────────────────────────────────────────── */
+.text-amd-red   { color: var(--amd-red) !important; }
+.text-amd-white { color: var(--amd-white) !important; }
+.text-amd-gray  { color: var(--amd-gray-light) !important; }
+.mono           { font-family: var(--font-mono) !important; }
+.mt-0  { margin-top: 0 !important; }
+.mb-0  { margin-bottom: 0 !important; }
+
+/* Remove Dash default chrome */
+._dash-undo-redo { display: none !important; }
+
+/* ── Metric badges (hipCIM / MONAI results panels) ─────────── */
+.metric-row {
+  display:     flex;
+  flex-wrap:   wrap;
+  gap:         10px;
+  align-items: stretch;
+}
+
+.metric-badge {
+  background:    var(--amd-dark-3);
+  border:        1px solid var(--amd-border);
+  border-radius: 6px;
+  padding:       10px 16px;
+  min-width:     80px;
+  text-align:    center;
+  display:       flex;
+  flex-direction: column;
+  align-items:   center;
+  justify-content: center;
+}
+
+.metric-badge-value {
+  color:       var(--amd-white);
+  font-size:   1.5rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+}
+
+.metric-badge-unit {
+  color:     var(--amd-gray-light);
+  font-size: 0.75rem;
+  margin-top: 1px;
+}
+
+.metric-badge-label {
+  color:           var(--amd-gray);
+  font-size:       0.62rem;
+  text-transform:  uppercase;
+  letter-spacing:  0.08em;
+  margin-top:      4px;
+  white-space:     nowrap;
+}
+
+/* ── Data source status pill ────────────────────────────────── */
+.data-source-pill {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           6px;
+  padding:       3px 10px;
+  border-radius: 20px;
+  font-size:     0.7rem;
+  font-weight:   600;
+  border:        1px solid currentColor;
+}
+
+/* ── rc-slider mark contrast override ──────────────────────── */
+/* Dash's rc-slider renders marks as dark-blue by default which is
+   unreadable on the dark AMD theme. Force all slider marks to use
+   the light-gray brand token instead. */
+.rc-slider-mark-text {
+  color: var(--amd-gray-light) !important;
+  font-size: 0.72rem !important;
+}
+.rc-slider-mark-text-active {
+  color: var(--amd-off-white) !important;
+}
+
+/* ── hipCIM persistent status bar ──────────────────────────── */
+.hipcim-status-bar {
+  display:          flex;
+  align-items:      center;
+  gap:              10px;
+  padding:          8px 14px;
+  background:       var(--amd-dark-3);
+  border:           1px solid var(--amd-border);
+  border-radius:    4px;
+  margin-bottom:    12px;
+  font-size:        0.78rem;
+  color:            var(--amd-gray-light);
+  min-height:       36px;
+}
+.hipcim-status-bar .status-dot {
+  width:         8px;
+  height:        8px;
+  border-radius: 50%;
+  flex-shrink:   0;
+}
+.hipcim-status-bar .status-dot.idle    { background: var(--amd-gray); }
+.hipcim-status-bar .status-dot.running { background: var(--gpu-inactive); animation: pulse 1s infinite; }
+.hipcim-status-bar .status-dot.ok      { background: var(--gpu-active); }
+.hipcim-status-bar .status-dot.error   { background: #ef4444; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+/* ── minimap2 stage card state: pulsing (active) + solid (done) ─ */
+
+/* Stage 1 — CPU baseline: gray/white accent */
+@keyframes mm2-pulse-cpu {
+  0%, 100% { border-color: rgba(180,180,180,0.25); box-shadow: 0 0 0 0 rgba(180,180,180,0); }
+  50%       { border-color: rgba(180,180,180,0.85); box-shadow: 0 0 10px 3px rgba(180,180,180,0.18); }
+}
+/* Stage 2 — GPU chain: AMD_RED accent */
+@keyframes mm2-pulse-gpu-chain {
+  0%, 100% { border-color: rgba(237,28,36,0.28); box-shadow: 0 0 0 0 rgba(237,28,36,0); }
+  50%       { border-color: rgba(237,28,36,0.90); box-shadow: 0 0 10px 3px rgba(237,28,36,0.22); }
+}
+/* Stage 3 — GPU align: amber accent */
+@keyframes mm2-pulse-gpu-align {
+  0%, 100% { border-color: rgba(255,179,0,0.28); box-shadow: 0 0 0 0 rgba(255,179,0,0); }
+  50%       { border-color: rgba(255,179,0,0.90); box-shadow: 0 0 10px 3px rgba(255,179,0,0.22); }
+}
+
+/* Active (pulsing) classes */
+.mm2-stage-running-cpu        { animation: mm2-pulse-cpu        1.4s ease-in-out infinite !important; }
+.mm2-stage-running-gpu-chain  { animation: mm2-pulse-gpu-chain  1.4s ease-in-out infinite !important; }
+.mm2-stage-running-gpu-align  { animation: mm2-pulse-gpu-align  1.4s ease-in-out infinite !important; }
+
+/* Done (solid) classes */
+.mm2-stage-done-cpu       { border: 1px solid rgba(180,180,180,0.65) !important; box-shadow: none !important; }
+.mm2-stage-done-gpu-chain { border: 1px solid rgba(237,28,36,0.70)   !important; box-shadow: none !important; }
+.mm2-stage-done-gpu-align { border: 1px solid rgba(255,179,0,0.70)   !important; box-shadow: none !important; }
+
+/* ── dcc.Dropdown dark theme (Dash 4) ──────────────────────── */
+.dash-dropdown-wrapper {
+  position:         relative;
+  background:       var(--amd-dark-3) !important;
+  border:           1px solid var(--amd-border) !important;
+  border-radius:    4px !important;
+  color:            var(--amd-off-white) !important;
+  font-size:        0.78rem !important;
+  cursor:           pointer;
+}
+.dash-dropdown-content {
+  background:       var(--amd-dark-3) !important;
+  border:           none !important;
+  border-radius:    4px !important;
+  color:            var(--amd-off-white) !important;
+  display:          flex;
+  align-items:      center;
+  min-height:       36px;
+  padding:          0 8px;
+}
+.dash-dropdown-value {
+  color:            var(--amd-off-white) !important;
+  font-size:        0.78rem !important;
+}
+.dash-dropdown-value-item {
+  color:            var(--amd-off-white) !important;
+}
+.dash-dropdown-trigger-icon { color: var(--amd-gray-light) !important; }
+.dash-dropdown-search-icon  { color: var(--amd-gray-light) !important; }
+.dash-dropdown-search input {
+  background:       var(--amd-dark-3) !important;
+  color:            var(--amd-off-white) !important;
+  border:           none !important;
+  outline:          none !important;
+  font-size:        0.78rem !important;
+}
+.dash-dropdown-options {
+  background:       var(--amd-dark-2) !important;
+  border:           1px solid var(--amd-border) !important;
+  border-radius:    4px !important;
+  z-index:          9999 !important;
+  max-height:       260px;
+  overflow-y:       auto;
+}
+.dash-dropdown-option {
+  background:       var(--amd-dark-2) !important;
+  color:            var(--amd-off-white) !important;
+  font-size:        0.78rem !important;
+  padding:          8px 12px !important;
+  cursor:           pointer !important;
+}
+.dash-dropdown-option:hover,
+.dash-dropdown-option:focus,
+.dash-dropdown-option[aria-selected="true"] {
+  background:       var(--amd-dark-4) !important;
+  color:            var(--amd-white) !important;
+}
+
+/* ── Result reveal animation (3e-10) ───────────────────────── */
+@keyframes result-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.result-reveal {
+  animation: result-reveal 0.35s ease-out both;
+}
+
+/* ── MONAI two-column layout ────────────────────────────────── */
+.monai-two-col {
+  display:     flex;
+  gap:         16px;
+  align-items: flex-start;
+}
+.monai-left-col {
+  flex:      0 0 34%;
+  min-width: 300px;
+  max-width: 420px;
+}
+.monai-right-col {
+  flex:      1;
+  min-width: 0;
+}
+.mz-run-spinner {
+  width:         16px;
+  height:        16px;
+  flex-shrink:   0;
+  border:        2px solid rgba(0, 194, 225, 0.25);
+  border-top:    2px solid var(--amd-teal);
+  border-radius: 50%;
+  animation:     mz-spin 0.8s linear infinite;
+}
+@keyframes mz-spin { to { transform: rotate(360deg); } }
+
+.monai-progress-strip {
+  background-color: var(--amd-dark-2);
+  border:           1px solid var(--amd-border);
+  border-radius:    4px;
+  padding:          10px 16px;
+  margin-bottom:    12px;
+  display:          flex;
+  align-items:      center;
+  gap:              20px;
+  flex-wrap:        wrap;
+}
+.monai-progress-strip .prog-label {
+  font-size:      0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color:          var(--amd-gray);
+  margin-right:   4px;
+}
+.monai-progress-strip .prog-value {
+  font-size:   0.82rem;
+  font-weight: 700;
+  color:       var(--amd-white);
+  font-family: var(--font-mono);
+}
+details.monai-accordion {
+  margin-top:    10px;
+  margin-bottom: 10px;
+}
+details.monai-accordion > summary {
+  color:          var(--amd-gray-light);
+  font-size:      0.72rem;
+  font-weight:    600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor:         pointer;
+  padding:        7px 0;
+  border-bottom:  1px solid var(--amd-border);
+  list-style:     none;
+  display:        flex;
+  align-items:    center;
+  justify-content: space-between;
+  user-select:    none;
+}
+details.monai-accordion > summary::-webkit-details-marker { display: none; }
+details.monai-accordion > summary::after {
+  content:    "▸";
+  font-size:  0.7rem;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+details.monai-accordion[open] > summary::after {
+  transform: rotate(90deg);
+}
+details.monai-accordion .accordion-body {
+  padding: 10px 0 4px 0;
+}
+.monai-info-strip {
+  display:          flex;
+  align-items:      center;
+  gap:              20px;
+  padding:          8px 16px;
+  background:       var(--amd-dark-3);
+  border:           1px solid var(--amd-border);
+  border-radius:    4px;
+  margin-bottom:    12px;
+  flex-wrap:        wrap;
+}
+.monai-info-strip .info-sep {
+  color:     var(--amd-border);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.monai-info-strip .info-label {
+  font-size:      0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color:          var(--amd-gray);
+  display:        block;
+}
+.monai-info-strip .info-value {
+  font-size:   0.78rem;
+  font-weight: 700;
+  color:       var(--amd-white);
+  font-family: var(--font-mono);
+  display:     block;
+}
+@media (max-width: 960px) {
+  .monai-two-col  { flex-direction: column; }
+  .monai-left-col { flex: 1; max-width: 100%; min-width: 0; }
+}
+
+/* ── Presenter / customer mode ─────────────────────────────────────────────── */
+/* A header toggle flips .presenter-mode on #app-root. In presenter mode we hide
+   technical chrome (version badge, status bars, anything tagged .tech-only) and
+   enlarge the outcome-focused hero copy for a customer/BD audience. */
+.presenter-toggle {
+  margin-left: auto;
+  background: transparent;
+  color: var(--amd-gray-light);
+  border: 1px solid var(--amd-border);
+  border-radius: 14px;
+  padding: 5px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+  white-space: nowrap;
+}
+.presenter-toggle:hover { color: #fff; border-color: #00C2E1; }
+.presenter-toggle--on {
+  background: #00C2E1;
+  color: #00252b;
+  border-color: #00C2E1;
+}
+
+.presenter-mode .amd-version-badge,
+.presenter-mode .hipcim-status-bar,
+.presenter-mode .tech-only { display: none !important; }
+
+.presenter-mode .tab-hero-eyebrow { font-size: 0.9rem; letter-spacing: 0.05em; }
+.presenter-mode .tab-hero-title   { font-size: 2.1rem; }
+.presenter-mode .tab-hero-desc    {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--amd-off-white);
+  max-width: 900px;
+}
+.presenter-mode .product-badge    { font-size: 0.8rem; padding: 4px 12px; }
+
+/* ── Standard external disclaimer (always visible, incl. presenter mode) ────── */
+.amd-footer-disclaimer {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 8px 24px 16px;
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--amd-gray);
+  text-align: left;
+}
+
+/* MONAI Model Zoo download button — grey out once weights are present */
+.mz-dl-btn:disabled { opacity: 0.55; cursor: default; }

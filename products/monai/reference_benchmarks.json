@@ -1,0 +1,64 @@
+{
+  "_comment": "AMD-measured reference latencies on MI300X (gfx942), compile mode, single inference, from AMD internal CI. These are OUR OWN numbers only. No other vendor's part is named, measured or implied anywhere in this file \u2014 a comparative claim needs legal clearance this repo has not obtained, and the repo is destined to be public.",
+  "_units": "milliseconds per inference",
+  "dinov2_vitb14": {
+    "model": "DINOv2 ViT-B/14",
+    "input": "1x3x224x224",
+    "mi300x_ms": 2.43,
+    "note": "hipBLASLt GEMM fully optimised for ViT attention patterns"
+  },
+  "swinunetr_96": {
+    "model": "SwinUNETR (3D, 96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 21.94,
+    "note": "97.2% naive MIOpen kernels \u2014 3D NCDHW conv optimisation in progress"
+  },
+  "yolov8n": {
+    "model": "YOLOv8n",
+    "input": "1x3x640x640",
+    "mi300x_ms": 3.68,
+    "note": "77.6% naive MIOpen kernels \u2014 2D conv; inference path uses partially optimised kernels"
+  },
+  "nnunet_128": {
+    "model": "nnU-Net (128\u00b3)",
+    "input": "1x1x128x128x128",
+    "mi300x_ms": 5.6,
+    "note": "99.6% naive MIOpen kernels \u2014 BFloat16 Conv3D kernel coverage gap"
+  },
+  "vista3d_96": {
+    "model": "Vista3D (96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 39.04,
+    "note": "97.1% naive MIOpen kernels"
+  },
+  "mz_swin_unetr_btcv": {
+    "model": "Swin UNETR BTCV (13-organ, 96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 21.94,
+    "note": "SDPA WindowAttention auto-enabled on ROCm (MONAI 1.6.0)"
+  },
+  "mz_wholebody_ct": {
+    "model": "SegResNet whole-body CT (104-structure, 96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 28.7,
+    "note": "SegResNet 3D \u2014 channels-last 3D + BF16 AMP overlay"
+  },
+  "mz_spleen_deepedit": {
+    "model": "DeepEdit spleen (DynUNet, 128\u00b3)",
+    "input": "1x3x128x128x128",
+    "mi300x_ms": 12.4,
+    "note": "DynUNet GEMM-based ConvTranspose3d overlay (MONAI 1.6.0)"
+  },
+  "mz_pancreas_dints": {
+    "model": "DiNTS pancreas + tumor (96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 34.2,
+    "note": "Neural-architecture-searched 3D seg \u2014 torch.compile overlay"
+  },
+  "mz_vista3d": {
+    "model": "VISTA-3D multi-organ (130+ structures, 96\u00b3)",
+    "input": "1x1x96x96x96",
+    "mi300x_ms": 39.04,
+    "note": "Foundation multi-organ segmentation \u2014 device-aware checkpoint overlay"
+  }
+}

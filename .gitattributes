@@ -1,0 +1,15 @@
+demo/custom_trained/pathology_tumor_detection/models/model.pt filter=lfs diff=lfs merge=lfs -text
+demo/custom_trained/pathology_tumor_detection/models/model.pth filter=lfs diff=lfs merge=lfs -text
+demo/custom_trained/spleen_ct_segmentation/models/model_spleen_ct_segmentation_v1.pt filter=lfs diff=lfs merge=lfs -text
+downsampled_images/77917-ome_base-highres.jpg filter=lfs diff=lfs merge=lfs -text
+downsampled_images/77917-ome_base.jpg filter=lfs diff=lfs merge=lfs -text
+use-cases/hipcim/input_tif/01_POS218_Z00_T00_R.tif filter=lfs diff=lfs merge=lfs -text
+use-cases/hipcim/static_images/Gabor_filters_snippet.jpg filter=lfs diff=lfs merge=lfs -text
+use-cases/hipcim/static_images/Multi-thread_and_Multi-process_Tests_Alignment.png filter=lfs diff=lfs merge=lfs -text
+use-cases/monai/sample/sample_image.tif filter=lfs diff=lfs merge=lfs -text
+use-cases/monai/sample/oxford.tif filter=lfs diff=lfs merge=lfs -text
+sample_images/sample_image.tif filter=lfs diff=lfs merge=lfs -text
+**/*.png filter=lfs diff=lfs merge=lfs -text
+demo/data/hipcim/*.svs filter=lfs diff=lfs merge=lfs -text
+demo/data/hipcim/*.tif filter=lfs diff=lfs merge=lfs -text
+demo/data/hipcim/*.ndpi filter=lfs diff=lfs merge=lfs -text

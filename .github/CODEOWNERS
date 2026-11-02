@@ -1,0 +1,23 @@
+# Code owners for AMD ROCm-LS life-science examples.
+#
+# GitHub requests a review from these owners automatically on any pull request that
+# touches a matching path. Teams are referenced by @org/team-slug; until the public
+# org and its teams exist, the contact of record is the support alias in README.md.
+
+# Everything, unless a more specific rule below matches.
+*                       @ROCm-LS/rocm-ls-maintainers
+
+# The solution surface: the three end-to-end pillars shown to customers. Changes here
+# are the ones most likely to carry a claim that needs checking.
+/solutions/             @ROCm-LS/rocm-ls-maintainers
+/components/            @ROCm-LS/rocm-ls-maintainers
+
+# Per-product deep-dive views.
+/products/              @ROCm-LS/rocm-ls-maintainers
+
+# Anything that decides what is installed, or what is said publicly.
+/requirements/          @ROCm-LS/rocm-ls-maintainers
+/scripts/               @ROCm-LS/rocm-ls-maintainers
+/LICENSE                @ROCm-LS/rocm-ls-maintainers
+/SECURITY.md            @ROCm-LS/rocm-ls-maintainers
+/README.md              @ROCm-LS/rocm-ls-maintainers

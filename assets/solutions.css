@@ -1,0 +1,752 @@
+/* Copyright (C) 2025-2026 Advanced Micro Devices, Inc. All rights reserved.
+   SPDX-License-Identifier: Apache-2.0
+
+   Solution pillars — hero, flow canvas, drill-down.
+
+   BRAND: teal (--amd-teal #00C2E1) is the AMD Instinct / ROCm / AI accent and is the ONLY
+   colour used to denote AMD GPU work here. AMD red (#ED1C24) is Radeon-only and must never
+   appear on this surface.
+
+   MOTION: the card states carry the page. ready = subdued, running = throbbing, done = lit.
+   All of it is CSS so the compositor animates it — no callback round-trip, and it keeps
+   moving while Python is busy on the GPU, which is exactly when it matters.
+   Everything is wrapped in a prefers-reduced-motion guard at the bottom. */
+
+:root {
+  --fc-card-w:      228px;
+  --fc-glow-teal:   rgba(0, 194, 225, 0.55);
+  --fc-amber:       #FFB300;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+.sol-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  background: linear-gradient(115deg, #0A0A0A 0%, #141A1C 45%, #10272C 100%);
+  border: 1px solid var(--amd-dark-4);
+}
+.sol-hero-media {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center right;
+  opacity: 0.26;
+  mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+}
+.sol-hero-body { position: relative; padding: 20px 28px; max-width: 980px; }
+.sol-hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--amd-teal); margin-bottom: 8px;
+}
+.sol-hero-eyebrow::before {
+  content: ""; width: 26px; height: 2px; background: var(--amd-teal); display: inline-block;
+}
+.sol-hero-title {
+  font-size: 1.62rem; font-weight: 700; line-height: 1.14;
+  color: #fff; margin: 0 0 7px 0; letter-spacing: -0.01em;
+}
+.sol-hero-sub { font-size: 0.93rem; color: #D6D6D6; margin-bottom: 11px; max-width: 760px; }
+.sol-hero-claim {
+  display: inline-block; font-size: 0.9rem; font-weight: 600; color: #fff;
+  border-left: 3px solid var(--amd-teal); padding: 2px 0 2px 11px; margin-bottom: 13px;
+}
+.sol-hero-stats { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 2px; }
+.sol-stat-label {
+  font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-gray-light); margin-bottom: 3px;
+}
+.sol-stat-value { font-size: 0.95rem; font-weight: 600; color: var(--amd-teal); }
+
+/* Narrative blocks under the hero */
+.sol-narrative { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.sol-narrative-col {
+  flex: 1 1 300px; background: #fff; border: 1px solid #E4E4E4;
+  border-radius: 8px; padding: 11px 14px;
+}
+.sol-narrative-h {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-gray); margin-bottom: 5px;
+}
+.sol-narrative-col p { margin: 0; font-size: 0.8rem; line-height: 1.45; color: #333; }
+
+/* ── Flow canvas band ─────────────────────────────────────────── */
+.sol-canvas {
+  /* Own stacking context ABOVE the drill-down. The hover detail hangs below the cards
+     and therefore escapes this band; without this the later-in-DOM drill-down panel
+     paints over it and the tip shows through as a ghost. */
+  position: relative; z-index: 5;
+  background: linear-gradient(160deg, #0D0D0D 0%, #161616 60%, #101D20 100%);
+  border: 1px solid var(--amd-dark-4);
+  border-radius: 10px;
+  padding: 15px 16px 11px;
+  margin-bottom: 14px;
+}
+.sol-canvas-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.sol-canvas-title { font-size: 0.95rem; font-weight: 600; color: #fff; }
+.sol-canvas-title span { color: var(--amd-gray-light); font-weight: 400; margin-left: 8px; }
+
+/* The whole chain MUST fit: the outcome card is the payoff of the story and a viewer
+   should never have to scroll sideways to find it. Every element is allowed to shrink
+   (flex-shrink 1 + a min-width floor), so the pipeline compresses to the canvas width
+   and only falls back to scrolling on genuinely narrow screens. */
+.fc-pipeline {
+  display: flex; align-items: stretch; gap: 0;
+  /* overflow VISIBLE: any overflow value creates a clipping context, which would cut
+     off the hover detail that hangs below each card. The chain is sized to fit (see the
+     layout budget), so scrolling is only needed on genuinely narrow screens — restored
+     in the media query below, where a clipped tip is the lesser problem. */
+  overflow: visible; padding: 4px 2px 10px;
+}
+@media (max-width: 1280px) { .fc-pipeline { overflow-x: auto; } }
+.fc-pipeline::-webkit-scrollbar { height: 7px; }
+.fc-pipeline::-webkit-scrollbar-thumb { background: var(--amd-dark-4); border-radius: 4px; }
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.fc-card {
+  position: relative; flex: 1 1 var(--fc-card-w); min-width: 172px; max-width: 250px;
+  background: #1C1C1C; border: 1px solid #2E2E2E; border-radius: 9px;
+  padding: 10px 12px 8px; cursor: pointer;
+  transition: transform .22s ease, border-color .22s ease,
+              box-shadow .28s ease, background-color .22s ease, opacity .22s ease;
+}
+.fc-card:hover { transform: translateY(-3px); border-color: #4A4A4A; }
+
+.fc-card-index {
+  position: absolute; top: 11px; right: 12px;
+  font-size: 1.5rem; font-weight: 700; color: rgba(255,255,255,0.07); line-height: 1;
+}
+.fc-card-badges { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.fc-card-state-icon { font-size: 0.78rem; font-weight: 700; color: var(--amd-teal); }
+.fc-badge {
+  font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 3px;
+}
+.fc-badge--ready   { background: #262626; color: #8A8A8A; }
+.fc-badge--running { background: rgba(0,194,225,0.18); color: var(--amd-teal); }
+.fc-badge--done    { background: rgba(0,194,225,0.14); color: var(--amd-teal); }
+.fc-badge--skipped { background: rgba(255,179,0,0.15); color: var(--fc-amber); }
+.fc-badge--error   { background: rgba(255,109,0,0.17); color: #FF6D00; }
+
+.fc-card-title { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.fc-card-name { font-size: 0.97rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+.fc-card-version { font-size: 0.66rem; color: var(--amd-gray); font-family: var(--font-mono, monospace); }
+.fc-card-role {
+  font-size: 0.73rem; color: #A8A8A8; line-height: 1.36; margin-top: 4px; min-height: 1.9em;
+}
+.fc-card-headline {
+  font-size: 0.77rem; font-weight: 600; color: var(--amd-teal);
+  margin-top: 6px; line-height: 1.3;
+}
+.fc-card-timing {
+  font-size: 0.68rem; color: var(--amd-gray-light);
+  font-family: var(--font-mono, monospace); margin-top: 2px;
+}
+.fc-card-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 7px;
+  border-top: 1px solid #2A2A2A; padding-top: 6px;
+}
+.fc-metric { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fc-metric-label {
+  font-size: 0.56rem; letter-spacing: 0.07em; text-transform: uppercase; color: #6B6B6B;
+}
+.fc-metric-value {
+  font-size: 0.73rem; color: #E8E8E8; font-family: var(--font-mono, monospace);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fc-card-footer {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  padding-top: 6px; border-top: 1px solid #2A2A2A;
+}
+.fc-card-link {
+  font-size: 0.66rem; color: var(--amd-gray-light); text-decoration: none; font-weight: 600;
+}
+.fc-card-link:hover { color: var(--amd-teal); }
+.fc-card-chip {
+  margin-left: auto; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em;
+  padding: 2px 6px; border-radius: 3px;
+}
+.fc-chip--gpu { background: rgba(0,194,225,0.13); color: var(--amd-teal); }
+.fc-chip--cpu { background: #262626; color: #7A7A7A; }
+
+/* ── The four states ──────────────────────────────────────────── */
+
+/* ready — subdued, waiting its turn */
+.fc-card--ready { opacity: 0.62; }
+.fc-card--ready .fc-card-name { color: #CFCFCF; }
+
+/* running — throbbing. Two layers: a breathing glow on the card and a sweep across
+   its top edge, so it reads as active even from the back of a room. */
+.fc-card--running {
+  opacity: 1; border-color: var(--amd-teal); background: #16262A;
+  animation: fc-throb 1.5s ease-in-out infinite;
+}
+.fc-card--running::before {
+  content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 2px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg, transparent, var(--amd-teal), transparent);
+  background-size: 200% 100%;
+  animation: fc-sweep 1.4s linear infinite;
+}
+@keyframes fc-throb {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,194,225,0.42), 0 2px 14px rgba(0,194,225,0.12); }
+  50%      { box-shadow: 0 0 0 7px rgba(0,194,225,0.00), 0 2px 26px rgba(0,194,225,0.34); }
+}
+@keyframes fc-sweep {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* done — lit */
+.fc-card--done {
+  opacity: 1; border-color: rgba(0,194,225,0.65); background: #152022;
+  box-shadow: 0 0 20px rgba(0,194,225,0.16), inset 0 0 0 1px rgba(0,194,225,0.06);
+}
+.fc-card--skipped { opacity: 0.85; border-color: rgba(255,179,0,0.45); background: #201C12; }
+.fc-card--error   { opacity: 1; border-color: rgba(255,109,0,0.6); background: #231610; }
+
+/* the card the drill-down is currently showing */
+.fc-card--active { outline: 2px solid var(--amd-teal); outline-offset: 2px; }
+
+/* working dots inside a running card */
+.fc-working { display: flex; gap: 4px; margin-top: 7px; }
+.fc-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--amd-teal);
+  animation: fc-bounce 1.1s ease-in-out infinite;
+}
+.fc-dot:nth-child(2) { animation-delay: 0.16s; }
+.fc-dot:nth-child(3) { animation-delay: 0.32s; }
+@keyframes fc-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40%           { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ── Connector ────────────────────────────────────────────────
+   A real arrow (shaft + solid head) with the caption stacked underneath it inside the
+   SAME column. The caption used to be absolutely positioned over the gap, which drifted
+   out of alignment as the flex row compressed and overlapped the neighbouring cards.
+   Wider than before so the caption has room to be read. */
+/* Connector width is the cheapest slack in the chain: it is spacing with a short
+   label, so a few pixels off each one is invisible, while a few pixels off a card is
+   not. The four-stage imaging chain overflowed its canvas by 12px (1214 into 1202) and
+   clipped the right edge of the OUTCOME card -- the payoff of the whole story. Five
+   connectors at 10px less each buys 50px, which covers that with room for a fifth
+   stage later. */
+.fc-conn {
+  flex: 0 1 108px; min-width: 46px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; padding: 0 3px;
+}
+.fc-conn-arrow { display: flex; align-items: center; width: 100%; }
+.fc-conn-shaft {
+  flex: 1; height: 3px; background: #2E2E2E; border-radius: 2px 0 0 2px;
+}
+.fc-conn-tip {
+  width: 0; height: 0; flex: 0 0 auto;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid #2E2E2E;
+}
+.fc-conn--flowing .fc-conn-shaft {
+  background: linear-gradient(90deg, #2E2E2E 0%, var(--amd-teal) 50%, #2E2E2E 100%);
+  background-size: 200% 100%;
+  animation: fc-flow 1.1s linear infinite;
+  box-shadow: 0 0 10px rgba(0,194,225,0.45);
+}
+.fc-conn--flowing .fc-conn-tip { border-left-color: var(--amd-teal); }
+/* lit = the data already passed through this edge. Solid teal, NO animation, so the
+   one animating arrow is unambiguously where the work is happening right now. */
+.fc-conn--lit .fc-conn-shaft {
+  background: rgba(0,194,225,0.55);
+}
+.fc-conn--lit .fc-conn-tip { border-left-color: rgba(0,194,225,0.55); }
+@keyframes fc-flow {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
+}
+.fc-conn-label {
+  width: 100%; text-align: center; font-size: 0.58rem; color: #7A7A7A;
+  line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (max-width: 1400px) { .fc-conn-label { display: none; } }
+
+/* ── Terminal chips (input / outcome) ─────────────────────────── */
+.fc-term {
+  position: relative;            /* anchor for its hover detail */
+  flex: 0 1 168px; min-width: 132px; border-radius: 9px; padding: 13px 14px;
+  background: #171717; border: 1px dashed #333; display: flex; flex-direction: column;
+  padding-top: 10px; padding-bottom: 10px;
+  transition: border-color .25s ease, box-shadow .3s ease, background-color .25s ease;
+}
+.fc-term--lit {
+  border-style: solid; border-color: rgba(0,194,225,0.6); background: #13201F;
+  box-shadow: 0 0 18px rgba(0,194,225,0.15);
+}
+.fc-term-kind {
+  font-size: 0.56rem; font-weight: 700; letter-spacing: 0.14em; color: var(--amd-teal);
+  margin-bottom: 7px;
+}
+.fc-term-title { font-size: 0.85rem; font-weight: 600; color: #fff; line-height: 1.3; }
+.fc-term-detail { font-size: 0.65rem; color: #8A8A8A; line-height: 1.38; margin-top: 5px; }
+/* Cards stretch to the tallest in the row, so an uncapped outcome thumbnail silently
+   inflates every card. Cap it and crop — the full-size result is in the drill-down. */
+/* `cover` is right for a segmentation overlay — a crop of an image is still that
+   image. It is WRONG for a chart: it silently cuts off the axes and the labels, which
+   is exactly what made the genomics outcome thumbnail unreadable. `contain` letterboxes
+   instead, and the plot's own background matches the card so the letterboxing is
+   invisible. The card can only ever be a signal that a result exists; the legible copy
+   is in the drill-down and the outcome band. */
+.fc-term-image {
+  width: 100%; max-height: 104px; object-fit: cover; object-position: center;
+  border-radius: 5px; margin-top: 7px; border: 1px solid #2A2A2A;
+}
+.fc-term-image--chart {
+  object-fit: contain; max-height: 118px; background: #12191B;
+  border-color: #223038;
+}
+/* Same reason: the outcome's full prose lives in the outcome band below, not here. */
+.fc-term-detail {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Secondary line on the input card: spacing / how many studies are available. */
+.fc-term-sub {
+  font-size: 0.59rem; color: #6B6B6B; line-height: 1.35; margin-top: 5px;
+  padding-top: 5px; border-top: 1px solid #262626;
+}
+
+/* ── Input-card dataset download ─────────────────────────────── */
+.fc-term-dl { margin-top: 9px; padding-top: 9px; border-top: 1px solid #262626; }
+.fc-term-dl-btn {
+  width: 100%; border: 1px solid var(--amd-teal); background: rgba(0,194,225,0.12);
+  color: var(--amd-teal); border-radius: 5px; padding: 6px 8px;
+  font-size: 0.68rem; font-weight: 700; cursor: pointer; transition: all .15s;
+}
+.fc-term-dl-btn:hover { background: var(--amd-teal); color: #0A0A0A; }
+.fc-term-dl-label {
+  font-size: 0.62rem; font-weight: 700; color: var(--amd-teal); margin-bottom: 5px;
+}
+.fc-term-dl-bar {
+  height: 5px; background: #262626; border-radius: 3px; overflow: hidden;
+}
+.fc-term-dl-fill {
+  height: 100%; background: var(--amd-teal); border-radius: 3px;
+  transition: width .4s ease; box-shadow: 0 0 8px rgba(0,194,225,0.5);
+}
+.fc-term-dl-note {
+  font-size: 0.56rem; color: #7A7A7A; line-height: 1.35; margin-top: 5px;
+}
+.fc-term-dl-err { font-size: 0.56rem; color: var(--fc-amber); margin-top: 5px; }
+
+/* ── Legend ───────────────────────────────────────────────────── */
+.fc-legend { display: flex; gap: 15px; flex-wrap: wrap; }
+.fc-legend-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.65rem; color: var(--amd-gray-light);
+}
+.fc-key { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.fc-key--ready   { background: #2E2E2E; }
+.fc-key--running { background: var(--amd-teal); animation: fc-throb 1.5s ease-in-out infinite; }
+.fc-key--done    { background: rgba(0,194,225,0.65); }
+.fc-key--skipped { background: var(--fc-amber); }
+
+/* ── Controls ─────────────────────────────────────────────────── */
+.sol-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sol-btn {
+  border: none; border-radius: 5px; padding: 8px 17px; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: background-color .15s, opacity .15s, box-shadow .2s;
+}
+.sol-btn--run { background: var(--amd-teal); color: #0A0A0A; }
+.sol-btn--run:hover:not(:disabled) { box-shadow: 0 0 16px rgba(0,194,225,0.45); }
+.sol-btn--ghost { background: transparent; color: #CFCFCF; border: 1px solid #3A3A3A; }
+/* Secondary = same visual weight as the primary, different emphasis. Replay must read
+   as a peer of Run (GPU), not as a disabled-looking afterthought. */
+.sol-btn--secondary {
+  background: rgba(0,194,225,0.12); color: var(--amd-teal);
+  border: 1px solid var(--amd-teal);
+}
+.sol-btn--secondary:hover:not(:disabled) {
+  background: rgba(0,194,225,0.22); box-shadow: 0 0 12px rgba(0,194,225,0.28);
+}
+.sol-btn--ghost:hover:not(:disabled) { border-color: var(--amd-teal); color: var(--amd-teal); }
+.sol-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* A filled teal button at 0.4 opacity is still the brightest thing in the control row,
+   so a held Run (GPU) read as the one button you were meant to press -- people clicked
+   it and nothing happened. Disabled must LOOK disabled: drop the fill and match the
+   muted treatment of the others. Same for Replay's tinted fill and border. */
+.sol-btn--run:disabled {
+  background: transparent; color: #8A8A8A; border: 1px solid #3A3A3A;
+}
+.sol-btn--secondary:disabled {
+  background: transparent; color: #8A8A8A; border-color: #3A3A3A;
+}
+
+.sol-mode-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px;
+  border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
+}
+.sol-mode--replay { background: rgba(255,179,0,0.14); color: var(--fc-amber); }
+.sol-mode--live   { background: rgba(0,194,225,0.16); color: var(--amd-teal); }
+.sol-mode--live::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amd-teal);
+  animation: fc-pulse-dot 1.3s ease-in-out infinite;
+}
+@keyframes fc-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* ── Drill-down ───────────────────────────────────────────────── */
+.sol-drill {
+  background: #fff; border: 1px solid #E4E4E4; border-radius: 10px;
+  padding: 0; overflow: hidden;
+}
+.sol-drill-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px; background: #FAFAFA; border-bottom: 1px solid #ECECEC;
+}
+.sol-drill-title { font-size: 1rem; font-weight: 700; color: var(--amd-dark); }
+.sol-drill-sub { font-size: 0.76rem; color: var(--amd-gray); }
+.sol-drill-body { display: flex; gap: 18px; padding: 13px 18px; flex-wrap: wrap; }
+.sol-drill-main { flex: 1 1 420px; min-width: 0; }
+.sol-drill-side { flex: 0 0 300px; }
+.sol-drill-h {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-gray); margin: 0 0 7px 0;
+}
+.sol-drill-p { font-size: 0.82rem; line-height: 1.5; color: #333; margin: 0 0 10px 0; }
+.sol-drill-io {
+  display: flex; gap: 10px; align-items: stretch; margin-bottom: 10px; flex-wrap: wrap;
+}
+.sol-io-box {
+  flex: 1 1 150px; background: #F7F9FA; border: 1px solid #E4E8EA;
+  border-left: 3px solid var(--amd-teal); border-radius: 5px; padding: 9px 11px;
+}
+.sol-io-kind {
+  font-size: 0.56rem; font-weight: 700; letter-spacing: 0.1em; color: var(--amd-teal);
+}
+.sol-io-text { font-size: 0.78rem; color: #333; margin-top: 3px; line-height: 1.4; }
+/* Full width of the main column. The plots are rendered at ~950px native so this is
+   1:1 or a slight downscale, never an upscale-blur. */
+.sol-drill-image {
+  display: block; width: 100%; max-width: 980px; height: auto;
+  border-radius: 6px; border: 1px solid #223038; background: #12191B; margin-top: 6px;
+}
+.sol-drill-cap {
+  font-size: 0.74rem; color: var(--amd-gray); margin: 6px 0 0 0; line-height: 1.4;
+}
+/* The outcome band is below the fold and unconstrained, so the closing chart gets
+   the most room of anywhere on the page. */
+.sol-outcome-image {
+  display: block; width: 100%; max-width: 760px; height: auto; margin: 14px 0 4px 0;
+  border-radius: 6px; border: 1px solid #223038; background: #12191B;
+}
+.sol-note {
+  background: #FFF8E6; border-left: 3px solid var(--fc-amber); border-radius: 4px;
+  padding: 7px 11px; font-size: 0.77rem; color: #5A4A1A; line-height: 1.42; margin-top: 9px;
+}
+.sol-integration {
+  background: #F2FBFD; border-left: 3px solid var(--amd-teal); border-radius: 4px;
+  padding: 8px 12px; font-size: 0.79rem; color: #16343A; line-height: 1.45;
+}
+
+/* live log — the window onto the running system */
+.sol-log {
+  background: #0E0E0E; border-radius: 6px; padding: 11px 13px;
+  font-family: var(--font-mono, monospace); font-size: 0.69rem; line-height: 1.5;
+  color: #C8C8C8; max-height: 176px; overflow-y: auto; border: 1px solid #242424;
+}
+.sol-log-line { white-space: pre-wrap; word-break: break-word; }
+.sol-log-line--new { animation: fc-fade-in .35s ease; }
+@keyframes fc-fade-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; } }
+.sol-log-cursor {
+  display: inline-block; width: 7px; height: 12px; background: var(--amd-teal);
+  animation: fc-pulse-dot 1s steps(2) infinite; vertical-align: text-bottom;
+}
+
+/* outcome panel */
+.sol-outcome {
+  background: linear-gradient(135deg, #0D1C1F 0%, #112A2E 100%);
+  border: 1px solid rgba(0,194,225,0.35); border-radius: 10px;
+  padding: 13px 20px; margin-top: 14px;
+}
+.sol-outcome-h {
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; color: var(--amd-teal);
+  margin-bottom: 5px;
+}
+.sol-outcome-title { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.sol-outcome-p { font-size: 0.83rem; color: #C6D4D6; line-height: 1.5; max-width: 860px; }
+
+/* pillar picker */
+.sol-picker { display: flex; gap: 9px; margin-bottom: 12px; flex-wrap: wrap; }
+.sol-pill {
+  border: 1px solid #DDD; background: #fff; border-radius: 7px; padding: 7px 13px;
+  cursor: pointer; text-align: left; min-width: 210px; transition: all .18s ease;
+}
+.sol-pill:hover { border-color: var(--amd-teal); transform: translateY(-2px); }
+.sol-pill--on { border-color: var(--amd-teal); background: #F2FBFD; box-shadow: 0 0 0 1px var(--amd-teal); }
+.sol-pill--soon { opacity: 0.62; }
+.sol-pill-num {
+  font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; color: var(--amd-teal);
+}
+.sol-pill-title { font-size: 0.84rem; font-weight: 600; color: var(--amd-dark); margin-top: 3px; }
+.sol-pill-soon {
+  font-size: 0.56rem; font-weight: 700; letter-spacing: 0.08em; color: var(--fc-amber);
+  text-transform: uppercase; margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-card--running, .fc-card--running::before, .fc-conn-line--flowing,
+  .fc-dot, .fc-key--running, .sol-mode--live::before, .sol-log-cursor,
+  .sol-log-line--new {
+    animation: none !important;
+  }
+  .fc-card--running { box-shadow: 0 0 0 2px var(--fc-glow-teal); }
+  .fc-card { transition: none; }
+}
+
+/* ── GPU detection, interim state ─────────────────────────────────────────────
+   Teal rather than amber: "Detecting GPU…" is a neutral in-progress state, not a
+   warning. Amber here reads as a problem on a node that has eight healthy GPUs. */
+.cpu-banner--probing {
+  border-color: rgba(0,194,225,0.45) !important;
+  background: rgba(0,194,225,0.08) !important;
+}
+.cpu-banner--probing .cpu-warning-icon,
+.cpu-banner--probing .cpu-warning-title { color: var(--amd-teal) !important; }
+.cpu-banner--probing .cpu-warning-icon {
+  display: inline-block; animation: fc-spin 1.6s linear infinite;
+}
+@keyframes fc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cpu-banner--probing .cpu-warning-icon { animation: none; } }
+
+/* ── Card hover detail ────────────────────────────────────────────────────────
+   Pure CSS :hover, deliberately not the native title attribute: a native tooltip is
+   drawn by the OS so it never shows up in a screen recording, is unstyled, and is about
+   a second late. This pops instantly and is capturable.
+   The card sets position:relative already; the tip is lifted above its siblings and the
+   canvas clips nothing because .sol-canvas does not set overflow. */
+.fc-tip {
+  /* ABOVE the card, not below. Below, it ran off the foot of the viewport and collided
+     with the recording's caption banner — only its first lines survived in the capture.
+     Above, it opens over the narrative band where there is room for all of it. */
+  position: absolute; left: 50%; transform: translate(-50%, -6px);
+  bottom: calc(100% + 10px); width: 290px; z-index: 40;
+  background: #0E1A1C; border: 1px solid var(--amd-teal);
+  border-radius: 8px; padding: 12px 14px;
+  box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 20px rgba(0,194,225,0.18);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+.fc-card:hover .fc-tip,
+.fc-term:hover .fc-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* The outcome chip is the last thing in the row: right-align its tip or it runs off. */
+.fc-term--outcome .fc-tip { left: auto; right: 0; transform: translate(0, -6px); }
+.fc-term--outcome:hover .fc-tip { transform: translate(0, 0); }
+.fc-term--outcome .fc-tip::before { left: auto; right: 24px; margin-left: 0; }
+/* The input chip is the first: left-align it for the same reason. */
+.fc-term--input .fc-tip { left: 0; transform: translate(0, -6px); }
+.fc-term--input:hover .fc-tip { transform: translate(0, 0); }
+.fc-term--input .fc-tip::before { left: 24px; margin-left: 0; }
+/* Arrow pointing back up at the card */
+.fc-tip::before {
+  content: ""; position: absolute; bottom: -7px; left: 50%; margin-left: -7px;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 7px solid var(--amd-teal);
+}
+.fc-tip-head { display: flex; align-items: baseline; gap: 7px; }
+.fc-tip-name { font-size: 0.9rem; font-weight: 700; color: #fff; }
+.fc-tip-version { font-size: 0.62rem; color: var(--amd-gray); font-family: var(--font-mono, monospace); }
+.fc-tip-role { font-size: 0.7rem; color: var(--amd-teal); margin-top: 2px; font-weight: 600; }
+.fc-tip-body { font-size: 0.72rem; color: #C6C6C6; line-height: 1.5; margin-top: 8px; }
+.fc-tip-io { margin-top: 10px; border-top: 1px solid #243034; padding-top: 8px;
+             display: flex; flex-direction: column; gap: 5px; }
+.fc-tip-io-row { display: flex; gap: 8px; align-items: baseline; }
+.fc-tip-kind {
+  flex: 0 0 26px; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--amd-teal);
+}
+.fc-tip-io-text { font-size: 0.68rem; color: #B4B4B4; line-height: 1.35; }
+.fc-tip-hint {
+  margin-top: 9px; font-size: 0.58rem; color: #6B6B6B; font-style: italic;
+}
+/* The last two cards would push their tip off the right edge of the canvas. */
+.fc-pipeline > .fc-card:nth-last-of-type(1) .fc-tip,
+.fc-pipeline > .fc-card:nth-last-of-type(2) .fc-tip { left: auto; right: 0; transform: translate(0, -6px); }
+.fc-pipeline > .fc-card:nth-last-of-type(1):hover .fc-tip,
+.fc-pipeline > .fc-card:nth-last-of-type(2):hover .fc-tip { transform: translate(0, 0); }
+.fc-pipeline > .fc-card:nth-last-of-type(1) .fc-tip::before,
+.fc-pipeline > .fc-card:nth-last-of-type(2) .fc-tip::before { left: auto; right: 24px; margin-left: 0; }
+
+@media (prefers-reduced-motion: reduce) { .fc-tip { transition: none; } }
+
+/* Card sparkline — the shape of what the stage produced, no axes, no labels. Sized so
+   it reads as a signal at card width; the legible chart is in the drill-down. */
+.fc-card-spark {
+  display: block; width: 100%; height: auto; max-height: 42px;
+  margin: 8px 0 2px 0; border-radius: 4px; background: #12191B;
+  border: 1px solid #1E2A30;
+}
+
+/* ══ Explanation layer ═══════════════════════════════════════════════════════
+   Glossary chips, "how to read this", and the plain-words restatement. These
+   render on BOTH surfaces — the dark flow canvas and the light drill-down — so
+   the tooltip is dark-on-anything and the blocks inherit their container. */
+
+/* A term you can hover. Dotted underline is the long-standing convention for
+   "there is a definition here"; a link style would promise navigation. */
+.gl-term { position: relative; display: inline; cursor: help; }
+.gl-term-text {
+  border-bottom: 1px dotted var(--amd-teal); color: inherit; white-space: nowrap;
+}
+.gl-tip {
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 60;
+  width: 310px; display: block;
+  background: #0E1A1C; border: 1px solid var(--amd-teal); border-radius: 8px;
+  padding: 11px 13px; text-align: left;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 18px rgba(0,194,225,0.16);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .15s ease, visibility .15s;
+}
+.gl-term:hover .gl-tip { opacity: 1; visibility: visible; }
+.gl-tip-head {
+  display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--amd-teal); margin-bottom: 5px;
+}
+.gl-tip-body {
+  display: block; font-size: 0.78rem; line-height: 1.5; color: #D8E2E5; white-space: normal;
+}
+
+/* Compact run of every term used on the page, for someone who would rather not
+   hover each one in the prose. */
+.gl-strip { margin-top: 14px; }
+.gl-strip-title {
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-gray); margin-bottom: 6px;
+}
+.gl-strip-items { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.78rem; }
+
+/* Teaches the chart it sits beside. */
+.gl-howto {
+  background: #F4FAFB; border: 1px solid #DCEBEF; border-radius: 6px;
+  padding: 10px 13px; margin-top: 10px;
+}
+.gl-howto-title {
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-teal); margin-bottom: 6px;
+}
+.gl-howto-list { margin: 0; padding-left: 16px; }
+.gl-howto-li { font-size: 0.78rem; line-height: 1.5; color: #2B3A3E; margin-bottom: 4px; }
+
+/* Why a clinician or an exec should care. Deliberately warm, so it reads as the
+   human point rather than more spec. */
+.gl-why {
+  border-left: 3px solid var(--amd-teal); background: #F2FBFD;
+  border-radius: 4px; padding: 8px 12px; margin-top: 10px;
+}
+.gl-why-title {
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-teal); margin-bottom: 4px;
+}
+.gl-why-body { font-size: 0.8rem; line-height: 1.5; color: #16343A; }
+
+/* The jargon-free restatement, shown ABOVE the technical description. */
+.gl-plain { margin-bottom: 10px; }
+.gl-plain-badge {
+  display: inline-block; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--amd-teal);
+  border: 1px solid rgba(0,194,225,0.45); border-radius: 3px;
+  padding: 1px 6px; margin-right: 8px; vertical-align: 2px;
+}
+.gl-plain-body { font-size: 0.88rem; line-height: 1.55; color: #1E2D31; }
+
+/* On the dark outcome band the light blocks would glare. */
+.sol-outcome .gl-howto { background: #162125; border-color: #26383E; }
+.sol-outcome .gl-howto-li { color: #CBD8DC; }
+.sol-outcome .gl-why { background: #162125; }
+.sol-outcome .gl-why-body { color: #CBD8DC; }
+.sol-outcome .gl-plain-body { color: #DCE6E9; }
+
+/* Outcome band: chart on the left, explanation in the column it was leaving empty. */
+.sol-outcome-split { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.sol-outcome-figure { flex: 1 1 420px; min-width: 0; max-width: 760px; }
+.sol-outcome-beside { flex: 1 1 320px; min-width: 280px; }
+
+/* Dark-surface glossary. The chips inherit their colour, which on the dark outcome
+   band resolved to near-black on near-black — the terms were invisible. */
+.sol-outcome .gl-strip-title { color: var(--amd-gray-light); }
+.sol-outcome .gl-strip-items { color: #DCE6E9; }
+.sol-outcome .gl-term-text { color: #DCE6E9; }
+.fc-card .gl-term-text, .fc-term .gl-term-text { color: #DCE6E9; }
+
+/* ══ Slot selector ═══════════════════════════════════════════════════════════
+   A card whose slot has more than one implementation (Clair3 / DeepVariant,
+   NVFlare / Flower). Sits high on the card so it reads as "this is a choice",
+   not as a result, and is disabled mid-run — swapping the chain while it is
+   executing would leave the canvas describing a run that is not in flight. */
+.fc-choice { margin: 9px 0 4px 0; }
+.fc-choice-label {
+  font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amd-teal); margin-bottom: 4px;
+}
+/* Dash 4.4.1 renders dcc.Dropdown as a <button class="dash-dropdown"> with its menu in
+   a portal -- NOT react-select. Styling .Select-control (the react-select class from
+   Dash 2.x) silently does nothing here; it has to be these class names. */
+.fc-choice-dd.dash-dropdown {
+  width: 100%; background: #10191C; border: 1px solid #27454D; border-radius: 5px;
+  padding: 4px 8px; min-height: 28px; cursor: pointer; text-align: left;
+}
+.fc-choice-dd.dash-dropdown:hover:not([disabled]) { border-color: var(--amd-teal); }
+.fc-choice-dd .dash-dropdown-value { color: #E4EEF0; font-size: 0.8rem; }
+.fc-choice-dd .dash-dropdown-trigger-icon { color: var(--amd-teal); }
+.fc-choice-dd[disabled] { opacity: 0.45; cursor: not-allowed; }
+/* The menu is portalled to <body>, so it cannot be scoped under .fc-choice. */
+.dash-dropdown-menu, [data-dash-dropdown-menu] {
+  background: #10191C !important; border: 1px solid #27454D !important;
+  border-radius: 6px !important; z-index: 80 !important;
+}
+.dash-dropdown-option, [role="option"] {
+  color: #E4EEF0 !important; font-size: 0.82rem !important;
+}
+.dash-dropdown-option:hover, [role="option"]:hover,
+[role="option"][data-highlighted] { background: #15323A !important; }
+
+/* ── Shared-demo busy note ──────────────────────────────────────────────────
+   Several people use this demo at once and the server runs ONE pillar at a
+   time. When the run is someone else's, the Run buttons are held; this line is
+   the explanation, without which a greyed-out button reads as a broken demo. */
+.sol-busy-note {
+  font-size: 0.72rem;
+  color: #9aa3ab;
+  font-style: italic;
+  margin-left: 10px;
+  align-self: center;
+  max-width: 46ch;
+  line-height: 1.35;
+}
+.sol-busy-note:empty { display: none; }
+
+/* 1281-1560px: the band where the chain used to be CLIPPED.
+   Reported from the live demo — a horizontal scrollbar under the workflow panel and
+   the last card cut off mid-word. Only the imaging pillar hits it: it is the longest
+   chain (2 terminals + 4 cards + 5 connectors), and the sum of the min-width floors
+   (264 + 688 + 230 = 1182px) exceeds the canvas once the GPU sidebar takes its share.
+   Below 1280px the escape hatch above already handled it; above ~1560px there is room.
+   In between there was neither, so the content simply spilled and got cut.
+
+   Shrink the floors rather than add a scrollbar: the outcome card is the payoff of the
+   story and should never be behind a scroll. The connectors give up the most and cost
+   the least — below 1400px their labels are already hidden (see .fc-conn-label), so
+   that 46px is pure whitespace around an arrow. */
+@media (min-width: 1281px) and (max-width: 1560px) {
+  .fc-conn { flex-basis: 56px; min-width: 24px; }
+  .fc-card { min-width: 146px; }
+  .fc-term { flex-basis: 140px; min-width: 112px; }
+  /* The connector label is hidden below 1400px already. It has to stay hidden for the
+     REST of this band too: these connectors are deliberately narrow here, so between
+     1401 and 1560px the label came back and wrapped inside 24-56px — "Normalised
+     tensor" rendered as "Normali tensor". A squashed label is worse than none; the
+     same relationship is spelled out in the drill-down. */
+  .fc-conn-label { display: none; }
+}

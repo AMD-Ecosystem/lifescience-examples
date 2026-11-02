@@ -1,0 +1,158 @@
+{
+  "pillar": "imaging",
+  "recorded": "2026-10-14",
+  "mode_recorded_in": "live",
+  "_provenance": "Recorded from a real LIVE run on an AMD Instinct MI350X (ROCm 10.0, Python 3.12, Ubuntu 24.04, MONAI 1.6.0, hipCIM 26.06.00). Every figure below was measured on that GPU. No vendor comparisons are stored or shown. Overwrite via orchestrator.save_replay() after any newer live run.",
+  "stages": {
+    "hipcim": {
+      "status": "done",
+      "t_ms": 198.0,
+      "headline": "decoded + on GPU in 198 ms",
+      "metrics": [
+        {
+          "label": "Decode",
+          "value": "136 ms"
+        },
+        {
+          "label": "\u2192 GPU",
+          "value": "62 ms"
+        },
+        {
+          "label": "Transfer",
+          "value": "0.9 GB/s"
+        },
+        {
+          "label": "GPU",
+          "value": "AMD Instinct MI350X"
+        }
+      ],
+      "note": "NIfTI is decoded by MONAI/nibabel, then moved to GPU. hipCIM's GPU decode path covers the tiled WSI formats (SVS/TIFF) \u2014 it is exercised in the pathology leg.",
+      "image": null,
+      "log": [
+        "Locating a CT volume\u2026",
+        "Using spleen_10.nii.gz  (tier: local:msd_spleen, 41 volumes available)",
+        "Decoded (512, 512, 55) voxels, spacing (0.98, 0.98, 5.0) mm, 55 MB in 136 ms",
+        "Host\u2192GPU upload: 55 MB in 62 ms (0.9 GB/s) \u2192 AMD Instinct MI350X"
+      ]
+    },
+    "monai": {
+      "status": "done",
+      "t_ms": 730.0,
+      "headline": "512\u00d7512\u00d755 \u2192 334\u00d7334\u00d7136 @ 1.5 mm RAS",
+      "metrics": [
+        {
+          "label": "Transforms",
+          "value": "6"
+        },
+        {
+          "label": "Orientation",
+          "value": "RAS"
+        },
+        {
+          "label": "Resampled to",
+          "value": "1.5\u00d71.5\u00d72.0 mm"
+        },
+        {
+          "label": "Elapsed",
+          "value": "730 ms"
+        }
+      ],
+      "note": "Resampling to the geometry the published weights were trained at is what makes a warm start work at all \u2014 at native spacing the same weights score Dice 0.0.",
+      "image": null,
+      "log": [
+        "Importing MONAI transforms\u2026",
+        "  \u00b7 LoadImaged",
+        "  \u00b7 EnsureChannelFirstd",
+        "  \u00b7 Orientationd \u2192 RAS",
+        "  \u00b7 Spacingd \u2192 1.5\u00d71.5\u00d72.0 mm",
+        "  \u00b7 ScaleIntensityRanged  HU[-57,164] \u2192 [0,1]",
+        "  \u00b7 EnsureTyped \u2192 GPU",
+        "Resampled (512, 512, 55) \u2192 (334, 334, 136) in 730 ms on AMD Instinct MI350X",
+        "Intensities clipped to the window the published weights were trained on"
+      ]
+    },
+    "model_zoo": {
+      "status": "done",
+      "t_ms": 840.0,
+      "headline": "swin_unetr_btcv \u00b7 16 ms on GPU (ROCm)",
+      "metrics": [
+        {
+          "label": "Inference",
+          "value": "16 ms"
+        },
+        {
+          "label": "Device",
+          "value": "GPU (ROCm)"
+        },
+        {
+          "label": "Classes",
+          "value": "14"
+        },
+        {
+          "label": "Weights",
+          "value": "real"
+        }
+      ],
+      "note": "",
+      "image": "/assets/model_zoo/swin_unetr_btcv_seg.jpg",
+      "log": [
+        "Running bundle 'swin_unetr_btcv' with the ROCm overlay\u2026",
+        "  \u00b7 Detecting device\u2026",
+        "  \u00b7 Building Swin UNETR \u2014 13-Organ Abdominal CT (BTCV) network\u2026",
+        "  \u00b7 Running inference on GPU (ROCm)\u2026",
+        "  \u00b7 Complete.",
+        "Inference 16 ms on GPU (ROCm) (model load 824 ms)",
+        "ROCm overlay applied: channels-last 3D, BF16 AMP, SwinUNETR SDPA"
+      ]
+    },
+    "monailabel": {
+      "status": "done",
+      "t_ms": 2540.0,
+      "headline": "7 structures in 2.5 s",
+      "metrics": [
+        {
+          "label": "Model",
+          "value": "deepedit_seg"
+        },
+        {
+          "label": "Structures",
+          "value": "7"
+        },
+        {
+          "label": "Round trip",
+          "value": "2.5 s"
+        },
+        {
+          "label": "Server GPU",
+          "value": "\u2014"
+        }
+      ],
+      "note": "Served to 3D Slicer / OHIF / QuPath, a clinician corrects this mask and submits it \u2014 the correction becomes training data for the next revision.",
+      "image": null,
+      "log": [
+        "Probing MONAILabel at http://localhost:8000 \u2026",
+        "Server up \u2014 6 models available; running auto-segmentation 'deepedit_seg'",
+        "Auto-segmentation returned 7 structures in 2540 ms on spleen_10.nii.gz",
+        "  \u00b7 liver: 507,152 voxels",
+        "  \u00b7 stomach: 63,136 voxels",
+        "  \u00b7 right kidney: 55,808 voxels",
+        "  \u00b7 spleen: 53,184 voxels",
+        "  \u00b7 left kidney: 39,296 voxels"
+      ]
+    }
+  },
+  "outcome": {
+    "image": "/assets/model_zoo/swin_unetr_btcv_seg.jpg",
+    "shape": "334\u00d7334\u00d7136",
+    "bundle": "swin_unetr_btcv",
+    "structures": 7,
+    "clinician_loop": true
+  },
+  "total_s": 4.21,
+  "device": "AMD Instinct MI350X",
+  "input_info": {
+    "name": "spleen_10.nii.gz",
+    "detail": "512\u00d7512\u00d755 voxels \u00b7 55 MB",
+    "sub": "0.98\u00d70.98\u00d75.0 mm spacing \u00b7 41 studies available"
+  }
+}

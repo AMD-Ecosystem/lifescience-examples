@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# ROCm 7.15 / 10.0 — ROCm-LS 26.08 target environment
+# AMD Instinct GPUs: MI355X / MI350X (gfx950), MI325X / MI300X (gfx942)
+# OS: Ubuntu 24.04   Python: 3.12 only (26.08 wheels are cp312)
+#
+# ROCm-LS 26.08 components pinned here:
+#   hipCIM 26.06.00 · MONAI on ROCm 1.6.0 · CuPy 14.1.1
+#
+# Install:
+#   pip install -r requirements/base.txt
+#   pip install -r requirements/rocm-7.15.0.txt
+#
+# ⚠ PREVIEW / NOT-YET-PUBLIC (as of 2026-08):
+#   The 26.08 stack is built against the ROCm 7.15/10.0 preview. The public AMD
+#   PyPI (pypi.amd.com/rocm-7.15.0/simple/) and download.pytorch.org/whl/rocm7.15
+#   are NOT live yet — as of this writing pypi.amd.com/rocm-7.2.0 still serves the
+#   26.03 stack (hipCIM 25.10.0, MONAI 1.5.2, CuPy 13.5.1). Until the 26.08 indexes
+#   are published, use requirements/rocm-7.2.txt for a working GPU install. Confirm
+#   the torch wheel tags below once the ROCm 7.15 PyTorch index is live.
+
+# ── Index configuration ───────────────────────────────────────────────────────
+# PyTorch ROCm 7.15 wheels (index not yet public — see note above).
+--extra-index-url https://download.pytorch.org/whl/rocm7.15
+# AMD PyPI for amd-cupy / amd-hipcim / amd-monai (26.08 channel).
+# NOTE: full patch version required in the path (rocm-7.15.0, not rocm-7.15).
+--extra-index-url https://pypi.amd.com/rocm-7.15.0/simple/
+
+# ── PyTorch — ROCm 7.15 build ─────────────────────────────────────────────────
+# The +rocm7.15 local-version suffix is required — without it pip resolves the
+# CUDA build from PyPI (incompatible with ROCm torch; torchvision::nms missing).
+# Exact versions must be confirmed against the ROCm 7.15 wheel index once public;
+# the tags below mirror the 26.03/rocm7.2 line and are placeholders to update.
+torch>=2.12.0
+torchvision>=0.27.0
+torchaudio>=2.6.0
+
+# ── AMD GPU-accelerated packages — ROCm-LS 26.08 (from AMD PyPI above) ─────────
+amd-cupy>=14.1.1        # ROCm-native CuPy (replaces cupy-cuda*)
+amd-hipcim==26.6.0      # hipCIM 26.06.00: NIfTI/DICOM readers, rocJPEG handle pool
+amd-monai>=1.6.0        # MONAI 1.6.0: SwinUNETR SDPA, DynUNet GEMM ConvTranspose3d

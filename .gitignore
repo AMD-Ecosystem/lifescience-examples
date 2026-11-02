@@ -1,0 +1,373 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+/monai_dev/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Icon must end with two \r
+Icon
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+
+# Dump file
+*.stackdump
+
+# Folder config file
+[Dd]esktop.ini
+
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# Linux
+*~
+
+# temporary files which can be created if a process still has a handle open of a deleted file
+.fuse_hidden*
+
+# KDE directory preferences
+.directory
+
+# Linux trash folder which might appear on any partition or disk
+.Trash-*
+
+# .nfs files are created when an open file is removed but is still being accessed
+.nfs*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# AI/ML specific
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.model
+*.weights
+*.ckpt
+checkpoint
+# model.pt
+# *.pth
+wandb/
+mlruns/
+.tensorboard/
+.wandb/
+
+# Data files (uncomment if you want to ignore large datasets)
+# *.nii
+# *.nii.gz
+# *.dcm
+# *.dicom
+# *.mha
+# *.mhd
+# *.nrrd
+# *.tiff
+# *.tif
+
+# Allow medical data files - this must come before any *.gz rule
+!*.nii.gz
+!*.nii
+
+# Large data directories (uncomment if needed)
+# /demo_data/
+/trained_models/
+/data/spleen_ct_seg/spleen_data/
+!/sample_images/camelyon/
+
+# ROCm/HIP specific
+*.fatbin
+*.cubin
+*.ptx
+*.sass
+*.compute_*
+hip_build/
+.rocm_build/
+
+# Docker
+.dockerignore
+*.tar
+*.tar.gz
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+*.out
+*.err
+tags
+
+# Temporary files
+*.tmp
+*.temp
+.temp/
+.tmp/
+
+# Generated thumbnails
+.generated_thumbnails/
+
+# Streamlit
+.streamlit/secrets.toml
+.streamlit/config.toml
+
+# Node modules (if any frontend components)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local configuration files
+config.local.py
+settings.local.py
+local_config.py
+
+# Performance profiling
+*.prof
+profile_output/
+profiling_results/
+
+# GPU memory dumps
+*.gpu_trace
+*.gpu_log
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Archive files
+*.zip
+*.rar
+*.7z
+*.bz2
+*.xz
+
+# Allow .nii.gz files (medical data) but block other .gz archives
+!*.nii.gz
+# *.gz
+
+# Keep gitkeep files to maintain empty directories
+!.gitkeep
+sample_images/camelyon/*.tif
+use-cases/monai/spleen-ct-segmentation/checkpoints
+use-cases/monai/spleen-ct-segmentation/data
+use-cases/monai/spleen-ct-segmentation/models
+use-cases/monai/spleen-ct-segmentation/outputs
+use-cases/monai/sample/profiler_logs/
+demo/data/spleen_ct_segmentation/*.nii.gz
+demo/output/bundle_spleen*
+demo/data/hipcim/
+
+# Timestamped backups (plain *.bak is covered above; this catches *.bak-<timestamp>)
+*.bak-*
+
+# Local AI-tool / editor storage
+.cline_storage/
+
+# Internal working notes / scratch artifacts (never ship)
+last_note.txt
+datasets.md
+
+# Stray root-level screenshots / data blobs (assets/ images are kept)
+/inference.png
+/training.png
+*.crai
+*.cram
+
+# Downloaded MONAI Model Zoo bundles + demo model/data blobs
+demo/model_zoo_models/
+demo/output/
+demo/data/minimap2/
+demo/data/msd_spleen/
+demo/data/pathology_tumor_detection/pcam/
+demo/data/pathology_tumor_detection/tumor_*.tif
+demo/data/spleen_ct_segmentation/
+demo/custom_trained/**/model.ts
+
+# Local-only engagement/sales context — NEVER commit (repo publishes to public ROCm-LS/examples)
+engagement/
+
+# Recorded demo footage — large binaries, regenerate with scripts/record_demo.py
+recordings/
+
+# Local copies of demo footage pulled off the node for review — regenerate with
+# scripts/record_demo.py; the node serves them at /assets/recordings/
+media/
+assets/recordings/
+# Walkthroughs synced down from the demo node (scripts/record_solution.py). Note the
+# `recordings/` rule above does NOT cover this — that pattern matches a directory named
+# exactly "recordings", and this one would otherwise be committed as ~40 MB of video.
+# The footage is regenerable; ~/work is covered by the restic backup regardless.
+demo-recordings/
+
+# NOT ignored: assets/replay/ holds the chart PNGs frozen from the recorded run that
+# solutions/replay/<pillar>.json points at. The JSON is committed, so if the images are
+# not, every fresh deploy replays with dead image links. Same reasoning as the imaging
+# pillar's committed /assets/model_zoo/ overlay. They are small (~130 KB) and they are
+# the artefact, not a by-product.

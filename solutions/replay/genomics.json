@@ -1,0 +1,141 @@
+{
+  "pillar": "genomics",
+  "recorded": "2026-10-16 12:22:08",
+  "mode_recorded_in": "live",
+  "device": "AMD Instinct MI350X",
+  "stages": {
+    "minimap2": {
+      "status": "done",
+      "t_ms": 19555.8,
+      "headline": "aligned in 19.6 s on GPU",
+      "metrics": [
+        {
+          "label": "Mode",
+          "value": "map-hifi"
+        },
+        {
+          "label": "GPU path",
+          "value": "chaining"
+        },
+        {
+          "label": "Device",
+          "value": "AMD Instinct MI350X"
+        },
+        {
+          "label": "Elapsed",
+          "value": "19.6 s"
+        }
+      ],
+      "note": "GPU chaining only \u2014 this build's --gpu-align emits a SAM samtools rejects on gfx950. No speedup is claimed here: on a 4.6 Mb genome setup dominates and CPU chaining is faster; the GPU advantage is a large-genome effect.",
+      "image": null,
+      "image_caption": "",
+      "spark": null,
+      "log": [
+        "$ /app/vendor/minimap2-amd-gpu/minimap2.real --version",
+        "minimap2 2.24.0-alpha.3+g9b68688 (AMD GPU build, gfx942;gfx950)",
+        "Reference ecoli-k12.fa \u00b7 reads ecoli-hifi.fastq.gz (164 MB)",
+        "GPU chaining enabled (--gpu-chain); GPU alignment offload deliberately OFF",
+        "  \u00b7 [2026-10-16 12:20:32.659] [debug] [843] [plmem.cu:998] [gpu] auto workers: optimal_n=50.3M, per_worker_dev=1.32 GB, per_worker_host=0.99 GB, n_from_de",
+        "  \u00b7 [2026-10-16 12:20:32.659] [debug] [843] [plmem.cu:886] [gpu] auto-detect: compute_optimal=50.3M (256 CUs \u00d7 4 waves \u00d7 32768 apb \u00d7 1.5), dev_cap=1239.6M",
+        "  \u00b7 [2026-10-16 12:20:35.884] [debug] [843] [plmem.cu:1120] [gpu] Worker pool: 8 GPU workers for 8 threads",
+        "SAM written: 498 MB in 19.6 s"
+      ]
+    },
+    "samtools": {
+      "status": "done",
+      "t_ms": 1321.7,
+      "headline": "27449 reads mapped (92.41%)",
+      "metrics": [
+        {
+          "label": "Mapped",
+          "value": "27449"
+        },
+        {
+          "label": "Rate",
+          "value": "92.41%"
+        },
+        {
+          "label": "BAM",
+          "value": "136 MB"
+        },
+        {
+          "label": "Elapsed",
+          "value": "1.3 s"
+        }
+      ],
+      "note": "CPU by design \u2014 sorting and indexing are I/O-bound bookkeeping, not arithmetic. Not every stage benefits from a GPU.",
+      "image": "/assets/replay/genomics/samtools.png",
+      "image_caption": "Mean read depth per 5 kb bin, straight from `samtools depth` on the BAM this stage just wrote. Even coverage is what makes the variant calls downstream trustworthy; the dips and the high-depth band are real features of this assembly.",
+      "spark": "/assets/replay/genomics/samtools-spark.png",
+      "log": [
+        "$ samtools sort -@ 8 -o demo/data/genomics/ecoli.bam \u2026",
+        "$ samtools index demo/data/genomics/ecoli.bam",
+        "$ samtools flagstat demo/data/genomics/ecoli.bam",
+        "Sorted + indexed: 27449 reads mapped (92.41%)",
+        "samtools is the handoff \u2014 a sorted, indexed BAM is the contract the caller reads",
+        "$ samtools faidx demo/data/genomics/ref.fa",
+        "Computing read depth across the genome\u2026",
+        "Mean depth 43\u00d7 across 929 bins of 5 kb"
+      ]
+    },
+    "clair3": {
+      "status": "done",
+      "t_ms": 70690.7,
+      "headline": "59,623 variants called in 70.7 s",
+      "metrics": [
+        {
+          "label": "Variants",
+          "value": "59,623"
+        },
+        {
+          "label": "GPU",
+          "value": "yes"
+        },
+        {
+          "label": "Model",
+          "value": "hifi"
+        },
+        {
+          "label": "Elapsed",
+          "value": "70.7 s"
+        }
+      ],
+      "note": "Counts are what the caller emitted, not an accuracy claim: these reads and the K-12 reference are different E. coli strains, so the density reflects strain divergence. No truth set is involved.",
+      "image": "/assets/replay/genomics/clair3.png",
+      "image_caption": "Called variants per 20 kb bin, counted from the PASS records in the VCF this run produced. Position only \u2014 the height is where the sample differs from the reference, not a quality or accuracy score.",
+      "spark": "/assets/replay/genomics/clair3-spark.png",
+      "log": [
+        "$ docker images -q clair3:rocm",
+        "Starting clair3:rocm with ROCm device passthrough (--device=/dev/kfd)",
+        "Model: /opt/models/hifi (bundled in the image)",
+        "  \u00b7 [INFO] USE GPU: True",
+        "  \u00b7 GPU 0 free memory: 292038 MB, assigning 5000 MB per thread, 58 threads available",
+        "  \u00b7 Total time elapsed: 1.93 s",
+        "  \u00b7 GPU 0 free memory: 292038 MB, assigning 8000 MB per thread, 36 threads available",
+        "  \u00b7 Total time elapsed: 15.57 s",
+        "  \u00b7 Total time elapsed: 17.78 s",
+        "  \u00b7 [INFO] Pileup variants processed in NC_000913.3: 41902",
+        "  \u00b7 [INFO] Full-alignment variants processed in NC_000913.3: 17826",
+        "  \u00b7 [INFO] Finish calling, output file: /data/out/merge_output.vcf.gz",
+        "SNV 58,571 \u00b7 insertions 537 \u00b7 deletions 515",
+        "VCF written: merge_output.vcf.gz (562 KB), 59,623 PASS variants"
+      ]
+    }
+  },
+  "input_info": {
+    "name": "ecoli-hifi.fastq.gz",
+    "detail": "164 MB HiFi reads \u00b7 4.7 MB reference",
+    "sub": "E. coli K-12 \u00b7 ENA DRR490210 \u00b7 open access"
+  },
+  "outcome": {
+    "image": "/assets/replay/genomics/outcome.png",
+    "spark": "/assets/replay/genomics/outcome-spark.png",
+    "image_is_chart": true,
+    "vcf": "demo/data/genomics/out/merge_output.vcf.gz",
+    "variants": 59623,
+    "caller": "Clair3 hifi",
+    "mapped": 27449,
+    "mean_depth": 43.09397796301834
+  },
+  "total_s": 95.71
+}

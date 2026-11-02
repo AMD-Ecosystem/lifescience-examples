@@ -1,0 +1,191 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AI Analyst Persistent Sidebar Panel — AMD ROCm-LS Demo
+   Lives at the top of the GPU telemetry sidebar; always visible.
+   Brand: Teal #00C2E1 accent | AMD_DARK_2 background | AMD_RED #ED1C24 alerts
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Persistent sidebar wrapper ───────────────────────────────────────────── */
+.llm-analyst-sidebar {
+    padding: 10px 12px 4px;
+    background-color: #0d0d0d;
+}
+
+/* ── Context label — "Analysing: MONAI · Training" ───────────────────────── */
+.analyst-context-label {
+    font-size: 9px;
+    color: #444;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    min-height: 12px;
+}
+
+/* ── Offline text variant ────────────────────────────────────────────────── */
+.analyst-text--offline {
+    color: #444;
+    font-size: 11px;
+    font-style: italic;
+    min-height: 24px;
+}
+
+/* ── Card wrapper ─────────────────────────────────────────────────────────── */
+.analyst-card {
+    background-color: #111;
+    border: 1px solid #00C2E1;
+    border-radius: 6px;
+    margin-top: 20px;
+    padding: 14px 16px 12px;
+    transition: opacity 0.3s ease;
+}
+
+.analyst-card--offline {
+    opacity: 0.4;
+    border-color: #444;
+    pointer-events: none;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.analyst-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1e1e1e;
+}
+
+.analyst-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.analyst-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #00C2E1;
+}
+
+.analyst-subtitle {
+    font-size: 9px;
+    color: #555;
+    letter-spacing: 0.5px;
+}
+
+/* ── Blinking "Generating" status ─────────────────────────────────────────── */
+.analyst-status {
+    font-size: 10px;
+    color: #00C2E1;
+    animation: analyst-blink 1.2s step-start infinite;
+    white-space: nowrap;
+}
+
+.analyst-status.hidden {
+    display: none;
+}
+
+@keyframes analyst-blink {
+    50% { opacity: 0; }
+}
+
+/* ── Text body ────────────────────────────────────────────────────────────── */
+.analyst-text {
+    color: #c8c8c8;
+    font-size: 11.5px;
+    line-height: 1.6;
+    min-height: 48px;
+    white-space: pre-wrap;
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+}
+
+.analyst-text p {
+    margin-bottom: 0.6em;
+}
+
+.analyst-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* ── Refresh icon button (↺) — replaces old Analyse button ───────────────── */
+.btn-analyst-refresh {
+    background-color: transparent;
+    border: 1px solid #333;
+    border-radius: 50%;
+    color: #555;
+    font-size: 13px;
+    line-height: 1;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.btn-analyst-refresh:hover:not(:disabled) {
+    color: #00C2E1;
+    border-color: #00C2E1;
+    transform: rotate(-30deg);
+}
+
+.btn-analyst-refresh:disabled {
+    color: #2a2a2a;
+    border-color: #2a2a2a;
+    cursor: not-allowed;
+}
+
+/* ── GPU Sidebar: LLM status row ──────────────────────────────────────────── */
+.sidebar-llm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0 2px;
+    margin-top: 8px;
+    border-top: 1px solid #333;
+}
+
+.sidebar-llm-label {
+    font-size: 10px;
+    color: #888;
+    letter-spacing: 0.4px;
+}
+
+.llm-status-online {
+    font-size: 10px;
+    color: #00C2E1;
+    letter-spacing: 0.2px;
+}
+
+.llm-status-generating {
+    font-size: 10px;
+    color: #00C2E1;
+    animation: analyst-blink 1.2s step-start infinite;
+}
+
+.llm-status-offline {
+    font-size: 10px;
+    color: #555;
+}
+
+.analyst-disclaimer {
+    font-size: 9px;
+    color: #555;
+    margin-top: 6px;
+    line-height: 1.3;
+    font-style: italic;
+}
+
+.analyst-tok-s {
+    font-size: 10px;
+    color: #00C2E1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+}

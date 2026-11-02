@@ -1,0 +1,124 @@
+{
+  "pillar": "federated",
+  "recorded": "2026-10-18 10:10:54",
+  "mode_recorded_in": "live",
+  "device": "AMD Instinct MI350X",
+  "stages": {
+    "local_train": {
+      "status": "done",
+      "t_ms": 5378.5,
+      "headline": "3 sites trained locally on AMD Instinct MI350X",
+      "metrics": [
+        {
+          "label": "Sites",
+          "value": "3"
+        },
+        {
+          "label": "Device",
+          "value": "AMD Instinct MI350X"
+        },
+        {
+          "label": "Records",
+          "value": "600"
+        },
+        {
+          "label": "Per site",
+          "value": "2 ms"
+        }
+      ],
+      "note": "Sites are simulated on one machine so the mechanism can be watched end to end. The training is real PyTorch-ROCm on the GPU; what is simulated is the geography, not the computation. 'Per site' is the steady-state figure: the first site of the run also pays one-time GPU kernel compilation, which every later site and round reuses, so the total here is dominated by that first call rather than by the training.",
+      "image": "/assets/replay/federated/local_train.png",
+      "image_caption": "How much data each site holds. Sites are deliberately uneven, because real ones are \u2014 which is why the averaging weights each site by its record count.",
+      "spark": "/assets/replay/federated/local_train-spark.png",
+      "log": [
+        "Device: AMD Instinct MI350X",
+        "3 sites, 5 rounds \u2014 each site trains on its own shard only",
+        "Shard sizes (records per site): [300, 200, 100]",
+        "Setup (data + model + GPU context): 0.07 s, once per run",
+        "  \u00b7 site 1/3 trained on 300 local records in 5375 ms",
+        "  \u00b7 site 2/3 trained on 200 local records in 2 ms",
+        "  \u00b7 site 3/3 trained on 100 local records in 1 ms",
+        "First site 5375 ms (includes one-time GPU kernel compilation); steady state 2 ms per site"
+      ]
+    },
+    "aggregate": {
+      "status": "done",
+      "t_ms": 2.0,
+      "headline": "NVFlare nightly g45fdf3c combined 3 site updates",
+      "metrics": [
+        {
+          "label": "Framework",
+          "value": "NVFlare"
+        },
+        {
+          "label": "Version",
+          "value": "nightly g45fdf3c"
+        },
+        {
+          "label": "Tensors",
+          "value": "4"
+        },
+        {
+          "label": "API",
+          "value": "WeightedAggregationHelper"
+        }
+      ],
+      "note": "CPU by design: combining weights is arithmetic on already-computed tensors, not model compute. Neither framework ships a GPU kernel, which is exactly why both run on AMD unmodified.",
+      "image": null,
+      "image_caption": "",
+      "spark": null,
+      "log": [
+        "NVFlare nightly g45fdf3c \u2014 federated averaging, weighted by each site's record count",
+        "Only learned weights cross this boundary. No site's records are read here.",
+        "  \u00b7 NVFlare WeightedAggregationHelper combined 3 contributions",
+        "Averaged 4 weight tensors from 3 sites in 2 ms"
+      ]
+    },
+    "evaluate": {
+      "status": "done",
+      "t_ms": 69.6,
+      "headline": "Global model reached 0.727 after 5 rounds",
+      "metrics": [
+        {
+          "label": "Final",
+          "value": "0.727"
+        },
+        {
+          "label": "Round 1",
+          "value": "0.500"
+        },
+        {
+          "label": "Rounds",
+          "value": "5"
+        },
+        {
+          "label": "Device",
+          "value": "AMD Instinct MI350X"
+        }
+      ],
+      "note": "Accuracy on held-out data, which is a statement about this model on this dataset \u2014 not a clinical claim, and not a comparison with any other system.",
+      "image": "/assets/replay/federated/evaluate.png",
+      "image_caption": "Accuracy of the shared model on data no site trained on, after each round. Measured in this run; nothing here is cached.",
+      "spark": "/assets/replay/federated/evaluate-spark.png",
+      "log": [
+        "  \u00b7 round 1/5: global model scores 0.500 on held-out data",
+        "  \u00b7 round 2/5: global model scores 0.566 on held-out data",
+        "  \u00b7 round 3/5: global model scores 0.602 on held-out data",
+        "  \u00b7 round 4/5: global model scores 0.682 on held-out data",
+        "  \u00b7 round 5/5: global model scores 0.727 on held-out data"
+      ]
+    }
+  },
+  "input_info": null,
+  "outcome": {
+    "image": "/assets/replay/federated/outcome.png",
+    "spark": "/assets/replay/federated/outcome-spark.png",
+    "image_is_chart": true,
+    "rounds": 5,
+    "sites": 3,
+    "accuracy": 0.7266,
+    "framework": "NVFlare",
+    "device": "AMD Instinct MI350X"
+  },
+  "total_s": 11.83
+}

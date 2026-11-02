@@ -1,0 +1,31 @@
+# Copyright (C) 2025-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# ROCm 7.2 — AMD Instinct GPU environment (MI300X, MI350, MI355X, MI455X)
+# Tested base image: rocm/dev-ubuntu-24.04:7.2-complete
+#
+# Install:
+#   pip install -r requirements/base.txt
+#   pip install -r requirements/rocm-7.2.txt
+
+# ── Index configuration ───────────────────────────────────────────────────────
+# PyPI is the default primary index (transitive deps like fastrlock resolve from there).
+# PyTorch ROCm wheels have a +rocm7.2 local version suffix (e.g. 2.12.0+rocm7.2),
+# which pip ranks above the plain PyPI build (2.12.0), so the ROCm build is still
+# preferred without needing --index-url to replace PyPI.
+--extra-index-url https://download.pytorch.org/whl/rocm7.2
+# AMD PyPI for amd-cupy / amd-hipcim / amd-monai
+# NOTE: full patch version required — rocm-7.2.0 not rocm-7.2
+--extra-index-url https://pypi.amd.com/rocm-7.2.0/simple/
+
+# ── PyTorch — ROCm 7.2 build ─────────────────────────────────────────────────
+# The +rocm7.2 suffix is required — without it pip resolves the CUDA build from
+# PyPI which is incompatible with ROCm torch (torchvision::nms op missing).
+torch==2.12.0+rocm7.2
+torchvision==0.27.0+rocm7.2
+torchaudio==2.6.0+rocm7.2
+
+# ── AMD GPU-accelerated packages (from AMD PyPI above) ────────────────────────
+amd-cupy>=13.5.1       # ROCm-native CuPy (replaces cupy-cuda*)
+amd-hipcim             # hipCIM: GPU-accelerated biomedical imaging
+amd-monai              # AMD-optimized MONAI build (supplements monai in base.txt)

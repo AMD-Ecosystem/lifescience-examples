@@ -1,0 +1,21 @@
+# Copyright (C) 2025-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# CPU-only fallback — no GPU required.
+# Use for: login nodes, CI, local development, demo UI without live inference.
+# GPU inference callbacks will be disabled; UI loads fully.
+#
+# Install:
+#   pip install -r requirements/base.txt
+#   pip install -r requirements/cpu.txt
+
+# ── PyTorch — CPU build (no CUDA, no ROCm, no NVIDIA/AMD GPU packages) ────────
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.3.0
+torchvision
+torchaudio
+
+# ── MONAI (CPU inference only — no amd-monai, no amd-cupy) ───────────────────
+monai>=1.3.0
+torchio
+einops
